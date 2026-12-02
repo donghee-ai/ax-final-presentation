@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>채팅창 밖으로 · AAA팀 최종발표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* 발표 덱: 1920×1080 무대를 화면 크기에 맞춰 통째로 확대·축소한다. 글자 크기는 모두 무대 기준 px.
+   한 장에 하나만 보이고, → 키로 장 안의 조각(.f)을 하나씩 꺼낸 뒤 다음 장으로 넘어간다. */
+:root {
+  --bg: #F3F5F9; --surface: #FFFFFF; --ink: #131A2B; --muted: #4F5A70; --line: #D3D9E4;
+  --accent: #2A55DB; --c1: #D99A00; --c2: #2A55DB; --c3: #D9557C; --c4: #18895C;
+  --bubble: #2A55DB; --bubble-ink: #FFFFFF;
+  --display: "Black Han Sans", "IBM Plex Sans KR", "Malgun Gothic", sans-serif;
+  --body: "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --mono: "IBM Plex Mono", "IBM Plex Sans KR", monospace;
+  --ease: cubic-bezier(.22, .68, .26, 1);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); }
+body { font-family: var(--body); word-break: keep-all; overflow-wrap: anywhere; }
+h1, h2, h3, p, figure, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+
+.viewport { position: fixed; inset: 0; overflow: hidden; }
+/* 창이 1920px보다 좁아도 정중앙에 오도록 grid 정렬 대신 직접 가운데에 고정 */
+.stage { width: 1920px; height: 1080px; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(var(--k, .5)); font-size: 36px; line-height: 1.5; }
+
+/* ---------- 슬라이드와 전환 ---------- */
+.slide {
+  position: absolute; inset: 0; padding: 100px 140px 120px;
+  display: flex; flex-direction: column; justify-content: center; gap: 44px;
+  opacity: 0; visibility: hidden; transform: translateX(70px);
+  transition: opacity .7s ease, transform .9s var(--ease), visibility 0s .9s;
+}
+.slide.past { transform: translateX(-70px); }
+.slide.on { opacity: 1; visibility: visible; transform: none; transition: opacity .7s ease, transform .9s var(--ease), visibility 0s; }
+.slide .a { opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform .8s var(--ease); }
+.slide.on .a { opacity: 1; transform: none; transition-delay: calc(.2s + var(--n, 0) * .13s); }
+.f { opacity: 0; transform: translateY(20px); transition: opacity .5s ease, transform .6s var(--ease); }
+.f.show { opacity: 1; transform: none; }
+
+/* ---------- 공통 글자 ---------- */
+.tag { font-size: 34px; font-weight: 700; color: var(--dot, var(--accent)); letter-spacing: .02em; }
+.tag span { font-weight: 400; color: var(--muted); margin-left: 14px; }
+h2 { font-family: var(--display); font-weight: 400; font-size: 100px; line-height: 1.12; letter-spacing: -.01em; }
+h2 em { font-style: normal; color: var(--dot, var(--accent)); }
+.cap { font-size: 32px; color: var(--muted); }
+.head { display: grid; gap: 18px; }
+
+/* 말풍선 */
+.bubbles { display: grid; gap: 26px; justify-items: end; }
+.bubble { display: inline-block; max-width: 1500px; background: var(--bubble); color: var(--bubble-ink); border-radius: 40px 40px 10px 40px; padding: 26px 40px; font-size: 46px; font-weight: 500; line-height: 1.4; }
+.bubble.xl { font-size: 92px; padding: 34px 64px; border-radius: 64px 64px 14px 64px; }
+.who { font-size: 28px; color: var(--muted); margin-top: -14px; }
+
+/* 미디어 */
+.media { flex: 1; min-height: 0; display: grid; gap: 28px; }
+.media.duo { grid-template-columns: 1fr 1fr; }
+.frame { position: relative; min-height: 0; border-radius: 24px; overflow: hidden; background: #E4E8F0; border: 1px solid var(--line); display: grid; }
+.frame img, .frame video { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 0; }
+.frame.contain img { object-fit: contain; background: #2A2638; }
+.frame figcaption { position: absolute; left: 20px; bottom: 20px; background: rgba(19, 26, 43, .78); color: #fff; font-size: 30px; padding: 8px 20px; border-radius: 12px; }
+.frame.missing::after { content: attr(data-missing); position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 40px; font-size: 30px; color: var(--muted); background: repeating-linear-gradient(-45deg, #E9EDF4 0 18px, #E1E6EE 18px 36px); }
+
+/* 큰 숫자 */
+.num { font-family: var(--display); font-weight: 400; font-size: 260px; line-height: .95; color: var(--dot, var(--accent)); font-variant-numeric: tabular-nums; }
+
+/* ---------- 장별 ---------- */
+/* 표지 */
+.cover { justify-content: center; gap: 40px; background-image: radial-gradient(rgba(19, 26, 43, .08) 2px, transparent 2.5px); background-size: 44px 44px; }
+.chatbox { width: 1100px; border: 3px solid var(--ink); border-radius: 26px; background: var(--surface); padding: 26px 34px; display: flex; align-items: center; gap: 24px; font-family: var(--body); font-size: 44px; box-shadow: 0 30px 60px -36px rgba(19, 26, 43, .5); }
+.chatbox .typed { min-height: 1.4em; }
+.chatbox .typed::after { content: "▍"; color: var(--accent); animation: blink 1s steps(1) infinite; margin-left: 4px; }
+.chatbox .send { margin-left: auto; flex: none; font-size: 30px; color: #fff; background: var(--accent); border-radius: 14px; padding: 6px 22px; }
+@keyframes blink { 50% { opacity: 0; } }
+.cover h1 { font-family: var(--display); font-weight: 400; font-size: 220px; line-height: 1; letter-spacing: -.02em; }
+.cover .sub { font-size: 56px; color: var(--muted); }
+.cover .sub b { color: var(--ink); }
+.cover .sub b.why { color: var(--accent); }
+.cover .team { font-size: 34px; color: var(--muted); display: flex; gap: 48px; }
+.cover .team b { color: var(--ink); font-weight: 500; }
+
+/* 4단계 지도 */
+.map { display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px; position: relative; padding-top: 30px; }
+.map::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--line); }
+.map li { position: relative; display: grid; gap: 6px; }
+.map li::before { content: ""; position: absolute; top: -41px; left: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--dot); }
+.map .wk { font-size: 32px; color: var(--muted); }
+.map .nm { font-family: var(--display); font-size: 96px; line-height: 1.1; color: var(--dot); }
+.map .wh { font-size: 32px; color: var(--muted); }
+.punch { font-size: 52px; font-weight: 700; }
+
+/* 7단계 */
+.steps { display: grid; grid-template-columns: repeat(7, 1fr); gap: 18px; counter-reset: s; }
+.steps li { counter-increment: s; border-top: 10px solid var(--dot); padding-top: 22px; font-size: 38px; line-height: 1.3; font-weight: 500; }
+.steps li::before { content: counter(s); display: block; font-family: var(--display); font-size: 110px; line-height: 1; color: var(--dot); margin-bottom: 14px; }
+
+/* 기준 두 칸 */
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.pair div { background: var(--surface); border: 1px solid var(--line); border-top: 10px solid var(--dot); border-radius: 20px; padding: 28px 36px; }
+.pair b { display: block; font-family: var(--display); font-weight: 400; font-size: 72px; line-height: 1.1; color: var(--dot); }
+.pair span { font-size: 38px; }
+
+/* 흐름 */
+.flow { display: flex; align-items: stretch; gap: 18px; }
+.flow .node { flex: 1; background: var(--surface); border: 3px solid var(--dot); border-radius: 22px; padding: 30px 26px; display: grid; gap: 10px; align-content: start; }
+.flow .node.me { border-style: dashed; border-color: var(--ink); }
+.flow .node b { font-size: 48px; line-height: 1.15; }
+.flow .node span { font-size: 30px; color: var(--muted); }
+.flow .arr { align-self: center; font-family: var(--mono); font-size: 54px; color: var(--muted); }
+.legend { display: flex; gap: 60px; font-size: 32px; color: var(--muted); }
+.legend i { display: inline-block; width: 46px; height: 26px; border-radius: 8px; margin-right: 14px; vertical-align: -3px; border: 3px solid var(--dot); }
+.legend i.me { border: 3px dashed var(--ink); }
+
+/* 버전 갤러리 */
+.versions { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.versions .frame { grid-template-rows: 1fr auto; background: #2A2638; }
+.versions .frame img, .why .frame img { object-fit: contain; }
+.versions figcaption.v { position: static; border-radius: 0; color: var(--ink); }
+.why .bubble.xl { font-size: 84px; white-space: nowrap; }
+.why { display: grid; grid-template-columns: 760px 1fr; gap: 70px; align-items: center; flex: 1; min-height: 0; }
+.why .frame { height: 100%; max-height: 640px; background: #2A2638; }
+.why .bubbles { justify-items: start; }
+.versions .v { font-size: 34px; padding: 16px 22px; background: var(--surface); }
+.versions .v b { color: var(--dot); margin-right: 12px; }
+
+/* Hermes */
+.hermes { display: grid; grid-template-columns: 720px 1fr; gap: 90px; align-items: center; flex: 1; min-height: 0; }
+.hermes .frame { height: 100%; max-height: 700px; }
+
+/* 질문의 변화 (조각으로 하나씩) */
+.slide.tl { padding: 60px 140px 70px; gap: 26px; }
+.slide.tl h2 { font-size: 76px; }
+.slide.tl h2 .cap { font-family: var(--body); font-size: 32px; margin-left: 24px; }
+.timeline { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.timeline .row { display: grid; grid-template-columns: 260px 1fr; gap: 28px; align-items: center; }
+.timeline .row .when { font-size: 28px; color: var(--muted); text-align: right; }
+.timeline .row .bubble { font-size: 34px; padding: 9px 28px; justify-self: start; border-radius: 28px 28px 28px 8px; }
+.timeline .row.f.show:not(.cur) .bubble { background: #9AAEEA; }
+.meter { display: grid; grid-template-columns: auto 1fr auto; gap: 26px; align-items: center; font-family: var(--display); font-size: 44px; }
+.meter .bar { height: 14px; border-radius: 7px; background: var(--line); position: relative; }
+.meter .fill { position: absolute; inset: 0 auto 0 0; width: var(--pos, 4%); border-radius: 7px; background: var(--accent); transition: width .7s var(--ease); }
+.meter .knob { position: absolute; top: 50%; left: var(--pos, 4%); width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 12px rgba(42, 85, 219, .2); transition: left .7s var(--ease); }
+
+/* 해줘 → 왜? → 맞지? → 먼저 확인해 */
+.ladder { display: flex; align-items: center; gap: 36px; flex-wrap: wrap; }
+.ladder .w { font-family: var(--display); font-size: 140px; line-height: 1.1; }
+.ladder > .w { color: var(--muted); }
+.ladder .step { display: inline-flex; align-items: center; gap: 36px; white-space: nowrap; }
+.ladder .step .w { color: var(--accent); }
+.ladder .arr { font-size: 90px; color: var(--muted); }
+
+/* 피드백 */
+.scores { display: grid; grid-template-columns: repeat(5, 1fr); gap: 28px; align-items: end; height: 520px; }
+.scores li { display: grid; justify-items: center; gap: 14px; align-content: end; height: 100%; }
+.scores .col { width: 100%; border-radius: 18px 18px 0 0; background: var(--accent); height: calc((var(--s) - 5) * 95px); transform-origin: bottom; transform: scaleY(0); transition: transform .9s var(--ease); transition-delay: calc(.3s + var(--n, 0) * .12s); display: grid; place-items: start center; padding-top: 18px; }
+.slide.on .scores .col { transform: none; }
+.scores .low .col { background: #9AA3B8; }
+.scores b { font-family: var(--display); font-weight: 400; font-size: 110px; color: #fff; line-height: 1; }
+.scores span { font-size: 36px; color: var(--muted); }
+.fbrows { display: grid; gap: 34px; }
+.fbrow { display: grid; grid-template-columns: 1fr 70px 1fr; gap: 20px; align-items: center; }
+.fbrow blockquote { margin: 0; background: var(--surface); border-left: 10px solid var(--muted); border-radius: 0 20px 20px 0; padding: 22px 30px; font-size: 34px; line-height: 1.4; color: var(--ink); }
+.fbrow blockquote small { display: block; font-size: 26px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+.fbrow .arr { font-size: 60px; color: var(--accent); text-align: center; }
+.fbrow .bubble { font-size: 38px; padding: 18px 32px; justify-self: start; }
+.fbrow .plain { font-family: var(--display); font-size: 60px; color: var(--accent); }
+
+/* 교차검증 막대 */
+.verify { display: grid; gap: 40px; }
+.vrow { display: grid; grid-template-columns: 330px 1fr; gap: 30px; align-items: center; font-size: 40px; font-weight: 500; }
+.vtrack { height: 130px; position: relative; }
+.vbar { position: absolute; inset: 0 auto 0 0; border-radius: 18px; display: flex; align-items: center; padding-left: 34px; font-family: var(--display); font-size: 72px; white-space: nowrap; width: 0; transition: width 1.3s var(--ease); }
+.vbar.est { background: repeating-linear-gradient(-45deg, rgba(79, 90, 112, .2) 0 14px, transparent 14px 28px); border: 4px dashed var(--muted); color: var(--muted); }
+.vbar.real { background: var(--c3); color: #fff; }
+.slide.on .vbar.est { width: 100%; transition-delay: .4s; }
+.slide.on .vbar.real { width: 29.2%; transition-delay: 1.1s; }
+.vaxis { display: grid; grid-template-columns: 330px 1fr; gap: 30px; font-family: var(--mono); font-size: 28px; color: var(--muted); }
+.vaxis div { display: flex; justify-content: space-between; }
+
+/* 윤리 카드 */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+.cards div { background: var(--surface); border: 1px solid var(--line); border-top: 10px solid var(--dot); border-radius: 20px; padding: 32px 40px; display: grid; gap: 12px; }
+.cards b { font-size: 50px; line-height: 1.2; }
+.cards span { font-size: 36px; color: var(--muted); }
+
+/* 맡길 일 / 판단할 일 */
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-radius: 26px; overflow: hidden; border: 1px solid var(--line); }
+.split > div { padding: 46px 56px; display: grid; gap: 22px; align-content: start; background: var(--surface); }
+.split > div + div { background: var(--ink); color: #fff; }
+.split h3 { font-family: var(--display); font-weight: 400; font-size: 72px; }
+.split li { font-size: 42px; padding-left: 40px; position: relative; }
+.split li::before { content: ""; position: absolute; left: 0; top: .62em; width: 22px; height: 6px; background: currentColor; opacity: .5; }
+
+.closing h2 { font-size: 120px; }
+
+/* ---------- 진행 표시 ---------- */
+.hud { position: fixed; right: 26px; bottom: 20px; font-family: var(--mono); font-size: 15px; color: var(--muted); z-index: 3; }
+.progress { position: fixed; left: 0; bottom: 0; height: 4px; width: 0; background: var(--accent); z-index: 3; transition: width .6s var(--ease); }
+
+@media (prefers-reduced-motion: reduce) { .slide, .slide .a, .f, .vbar, .scores .col, .meter .fill, .meter .knob, .progress { transition: none !important; } .chatbox .typed::after { animation: none; } }
+
+/* ---------- 인쇄: 한 장 = 한 쪽 ---------- */
+@media print {
+  @page { size: 1920px 1080px; margin: 0; }
+  html, body { overflow: visible; height: auto; }
+  .viewport { position: static; display: block; }
+  .stage { position: static; transform: none; height: auto; }
+  .slide { position: relative; height: 1080px; opacity: 1; visibility: visible; transform: none; break-after: page; }
+  .slide .a, .f { opacity: 1 !important; transform: none !important; }
+  .scores .col { transform: none; }
+  .vbar.est { width: 100%; } .vbar.real { width: 29.2%; }
+  .timeline .row .bubble { background: var(--bubble) !important; }
+  .hud, .progress, .chatbox .typed::after { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="viewport"><div class="stage" id="stage">
+
+<!-- 1 표지 -->
+<section class="slide cover">
+  <p class="tag a">한성 AX 융합 튜터링 · 2026-2학기 최종 발표</p>
+  <div class="chatbox a" aria-hidden="true"><span class="typed">이 조건에 맞는 게임을 임의로 너가 만들어줘.</span><span class="send">보내기</span></div>
+  <h1 class="a">채팅창 밖으로</h1>
+  <p class="sub a">질문이 <b>"해줘"</b>에서 <b class="why">"왜?"</b>로 바뀐 한 학기</p>
+  <p class="team a"><span>AAA팀</span><span>튜터 <b>김동희</b></span><span>튜티 <b>임솔</b> · <b>이준우</b></span></p>
+</section>
+
+<!-- 2 지도 -->
+<section class="slide">
+  <h2 class="a">AI를 한 단계씩 <em>채팅창 밖으로</em></h2>
+  <ol class="map a">
+    <li style="--dot: var(--c1)"><span class="wk">1~2주차</span><span class="nm">흥미</span><span class="wh">브라우저 게임</span></li>
+    <li style="--dot: var(--c2)"><span class="wk">3~4주차</span><span class="nm">파일·협업</span><span class="wh">GitHub · 팀원 코드</span></li>
+    <li style="--dot: var(--c3)"><span class="wk">5주차</span><span class="nm">실물</span><span class="wh">3D 프린터</span></li>
+    <li style="--dot: var(--c4)"><span class="wk">6주차</span><span class="nm">일상</span><span class="wh">메신저 봇</span></li>
+  </ol>
+  <p class="punch a">현실에 가까울수록, 틀렸을 때의 대가가 커진다</p>
+</section>
+
+<!-- 3 ① Rush Line 영상 -->
+<section class="slide" style="--dot: var(--c1)">
+  <div class="head"><p class="tag a">① 흥미 <span>Rush Line</span></p><h2 class="a">기획서 한 장으로 만든 레이싱 게임</h2></div>
+  <div class="media a"><figure class="frame"><video src="assets/jw_rush.mp4" poster="assets/jw_rush-poster.jpg" muted loop playsinline></video><figcaption>실제 플레이 녹화 · 이준우</figcaption></figure></div>
+</section>
+
+<!-- 4 ① 프롬프트 -->
+<section class="slide" style="--dot: var(--c1)">
+  <div class="head"><p class="tag a">① 흥미 <span>2주차 프롬프트 원문</span></p><h2 class="a">처음엔 전부 <em>"해줘"</em></h2></div>
+  <div class="bubbles">
+    <span class="bubble a">…4개 정도만 만들어서 git hub에 push까지ㅜ해줘.</span><span class="who a">이준우</span>
+    <span class="bubble a">현재보다 50퍼 더 느려지게하고 커밋후 업로드</span><span class="who a">임솔</span>
+  </div>
+</section>
+
+<!-- 5 ② 각자 만든 FPS -->
+<section class="slide" style="--dot: var(--c2)">
+  <div class="head"><p class="tag a">② 파일·협업 <span>3주차</span></p><h2 class="a">같은 메모, 각자의 3D 게임</h2></div>
+  <div class="media duo a">
+    <figure class="frame" data-missing="임솔 이미지 필요: assets/w3_select.png"><img src="assets/w3_select.png" alt="Arena FPS 캐릭터 선택 화면" onerror="this.parentElement.classList.add('missing')"><figcaption>임솔 · Arena FPS</figcaption></figure>
+    <figure class="frame"><video src="assets/jw_arena.mp4" poster="assets/jw_arena-poster.jpg" muted loop playsinline></video><figcaption>이준우 · 블록 아레나</figcaption></figure>
+  </div>
+</section>
+
+<!-- 6 ② 만들기 전에 물었다 -->
+<section class="slide" style="--dot: var(--c2)">
+  <div class="head"><p class="tag a">② 파일·협업 <span>3주차 프롬프트 원문</span></p><h2 class="a">만들기 전에 <em>먼저 물었다</em></h2></div>
+  <div class="bubbles">
+    <span class="bubble a">…아직 만들지 말고 기획만 말해줘</span><span class="who a">이준우</span>
+    <span class="bubble a">…인터넷을 찾거나 코덱스로 보는거도 가능하고 클로드 데스크탑도 쓸 수 있는데 무슨 방법을 쓸까</span><span class="who a">임솔</span>
+  </div>
+</section>
+
+<!-- 7 ② 합치기 -->
+<section class="slide" style="--dot: var(--c2)">
+  <div class="head"><p class="tag a">② 파일·협업 <span>4주차</span></p><h2 class="a">두 게임을 하나로</h2></div>
+  <div class="media a"><figure class="frame"><video src="assets/jw_characters.mp4" poster="assets/jw_characters-poster.jpg" muted loop playsinline></video><figcaption>블록 아레나 + Arena FPS 캐릭터</figcaption></figure></div>
+  <div class="pair a"><div><b>기술</b><span>블록 아레나의 뼈대 (서버 판정·블록)</span></div><div><b>재미</b><span>Arena FPS의 캐릭터·스킬</span></div></div>
+</section>
+
+<!-- 8 ② 7단계 -->
+<section class="slide" style="--dot: var(--c2)">
+  <div class="head"><p class="tag a">② 파일·협업 <span>4주차</span></p><h2 class="a">한 번에 말고, <em>7단계</em>로</h2></div>
+  <ol class="steps">
+    <li class="a">같은 맵 여러 명 이동</li><li class="a">사격·명중 (서버 판정)</li><li class="a">라운드·상점·자기장</li><li class="a">블록 파괴</li><li class="a">망령 시스템</li><li class="a">규칙 카드</li><li class="a">캐릭터·스킬</li>
+  </ol>
+</section>
+
+<!-- 9 ② 프롬프트 -->
+<section class="slide" style="--dot: var(--c2)">
+  <div class="head"><p class="tag a">② 파일·협업 <span>4주차 프롬프트 원문</span></p><h2 class="a">시키기 전에 <em>방법을</em></h2></div>
+  <div class="bubbles">
+    <span class="bubble a">두 게임을 어떻게 합병하면 좋을까</span><span class="who a">임솔</span>
+    <span class="bubble a">3인칭이 낫나?</span><span class="who a">이준우</span>
+  </div>
+</section>
+
+<!-- 10 ③ MCP 흐름 -->
+<section class="slide" style="--dot: var(--c3)">
+  <div class="head"><p class="tag a">③ 실물 <span>5주차 · MCP</span></p><h2 class="a">AI가 모델링 프로그램을 <em>직접</em> 움직인다</h2></div>
+  <div class="flow">
+    <div class="node me a"><b>나</b><span>말로 설명</span></div><span class="arr a">→</span>
+    <div class="node a"><b>AI</b><span>Claude · Codex</span></div><span class="arr a">→</span>
+    <div class="node a"><b>MCP</b><span>OpenSCAD · Blender</span></div><span class="arr a">→</span>
+    <div class="node a"><b>STL</b><span>모델 파일</span></div><span class="arr a">→</span>
+    <div class="node me a"><b>슬라이서</b><span>시간·무게 확인</span></div><span class="arr a">→</span>
+    <div class="node me a"><b>출력</b><span>Bambu X1C</span></div>
+  </div>
+  <p class="legend a"><span><i></i>AI가 한 일</span><span><i class="me"></i>사람이 확인한 일</span></p>
+</section>
+
+<!-- 11 ③ 결과물 -->
+<section class="slide" style="--dot: var(--c3)">
+  <div class="head"><p class="tag a">③ 실물 <span>5주차</span></p><h2 class="a">말로 설계해서 <em>손에 쥐기</em></h2></div>
+  <div class="media duo a">
+    <figure class="frame"><img src="assets/w5_photo_keyring.jpg" alt="손바닥 위의 분홍색 별 캔오프너 키링 출력물"><figcaption>임솔 · 별 캔오프너 키링 (실제 출력물)</figcaption></figure>
+    <figure class="frame"><img src="assets/w5_photo_bass.jpg" alt="빨간 하트 바디 베이스기타 출력물에 색을 칠하는 모습"><figcaption>이준우 · 빼빼로 베이스기타 (출력 후 채색)</figcaption></figure>
+  </div>
+</section>
+
+<!-- 12 ③ 키링 버전 -->
+<section class="slide" style="--dot: var(--c3)">
+  <div class="head"><p class="tag a">③ 실물 <span>임솔 · 별 캔오프너 키링</span></p><h2 class="a">네 번째 버전에서 <em>완성</em></h2></div>
+  <div class="versions">
+    <figure class="frame a" data-missing="assets/w5_star_can_opener_keyring.png"><img src="assets/w5_star_can_opener_keyring.png" alt="v1" onerror="this.parentElement.classList.add('missing')"><figcaption class="v"><b>v1</b>쐐기형</figcaption></figure>
+    <figure class="frame a" data-missing="assets/w5_chubby_star_can_opener.png"><img src="assets/w5_chubby_star_can_opener.png" alt="v2" onerror="this.parentElement.classList.add('missing')"><figcaption class="v"><b>v2</b>쿠키형</figcaption></figure>
+    <figure class="frame a" data-missing="assets/w5_chubby_star_slot_opener.png"><img src="assets/w5_chubby_star_slot_opener.png" alt="v3" onerror="this.parentElement.classList.add('missing')"><figcaption class="v"><b>v3</b>슬롯형</figcaption></figure>
+    <figure class="frame a" data-missing="assets/w5_puffy_star_opener.png"><img src="assets/w5_puffy_star_opener.png" alt="v4" onerror="this.parentElement.classList.add('missing')"><figcaption class="v"><b>v4</b>퍼피 별</figcaption></figure>
+  </div>
+</section>
+
+<!-- 13 ③ 왜? -->
+<section class="slide" style="--dot: var(--c3)">
+  <div class="head"><p class="tag a">③ 실물 <span>5주차 프롬프트 원문</span></p><h2 class="a">고치라고 하기 전에</h2></div>
+  <div class="why">
+    <figure class="frame a"><img src="assets/w5_chubby_star_can_opener.png" alt="위와 옆에 구멍이 두 개 뚫린 v2 키링 모델"><figcaption>v2 · 구멍이 위와 옆에 두 개</figcaption></figure>
+    <div class="bubbles"><span class="bubble xl a">구멍이 왜 두개야?</span><span class="who a">임솔</span></div>
+  </div>
+</section>
+
+<!-- 14 ④ Hermes -->
+<section class="slide" style="--dot: var(--c4)">
+  <div class="head"><p class="tag a">④ 일상 <span>6주차 · Hermes Agent</span></p><h2 class="a">내 PC의 AI를 <em>메신저로</em> 부른다</h2></div>
+  <div class="hermes">
+    <figure class="frame a"><img src="assets/w6_hermes.jpg" alt="휴대폰 텔레그램으로 Hermes에 안녕을 보내는 그림"></figure>
+    <div class="a"><p class="num">4.5초</p><p class="cap" style="font-size:44px">휴대폰 "안녕" → 첫 답장</p></div>
+  </div>
+</section>
+
+<!-- 15 ④ 프롬프트 -->
+<section class="slide" style="--dot: var(--c4)">
+  <div class="head"><p class="tag a">④ 일상 <span>6주차 프롬프트 원문</span></p><h2 class="a">손대지 말아야 할 <em>범위부터</em></h2></div>
+  <div class="bubbles">
+    <span class="bubble a">…기존에 진행한 설정이 있다면 먼저 확인하고 텔레그렘 관련 작업은 중단해줘. 이미 설정한 헤르메스 에이전트나 개발 환경은 유지하고 디스코드 봇 연동에 필요한 작업만 진행해줘</span><span class="who a">임솔</span>
+    <span class="bubble a">…왜 지금 브라우저에서 저 링크 타고 가니까 터치가 안되지?</span><span class="who a">이준우</span>
+  </div>
+</section>
+
+<!-- 16 질문이 바뀌었다 (→ 누를 때마다 한 줄씩) -->
+<section class="slide tl" style="--dot: var(--accent)">
+  <h2 class="a">질문이 바뀌었다 <span class="cap">대화 기록 원문 · 시간 순</span></h2>
+  <div class="meter a" id="meter"><span>해줘</span><div class="bar"><span class="fill"></span><span class="knob"></span></div><span style="color:var(--accent)">왜? 맞지?</span></div>
+  <div class="timeline">
+    <div class="row f" data-pos="8"><span class="when">2주 · 임솔</span><span class="bubble">현재보다 50퍼 더 느려지게하고 커밋후 업로드</span></div>
+    <div class="row f" data-pos="16"><span class="when">3주 · 임솔</span><span class="bubble">이 조건에 맞는 게임을 임의로 너가 만들어줘.</span></div>
+    <div class="row f" data-pos="24"><span class="when">같은 분</span><span class="bubble">아 일단 기반부터 세워</span></div>
+    <div class="row f" data-pos="34"><span class="when">3주 · 임솔</span><span class="bubble">…무슨 방법을 쓸까</span></div>
+    <div class="row f" data-pos="46"><span class="when">3주 · 업로드</span><span class="bubble">…강제 푸시나 덮어쓰기는 하지 마.</span></div>
+    <div class="row f" data-pos="56"><span class="when">4주 · 임솔</span><span class="bubble">두 게임을 어떻게 합병하면 좋을까</span></div>
+    <div class="row f" data-pos="68"><span class="when">5주 · 임솔</span><span class="bubble">구멍이 왜 두개야?</span></div>
+    <div class="row f" data-pos="82"><span class="when">5주 · 이준우</span><span class="bubble">이거 3~4시간 걸리는거 맞지?</span></div>
+    <div class="row f" data-pos="94"><span class="when">6주 · 이준우</span><span class="bubble">달에 500달러까지는 추가 요금 안내는거 아닌가?</span></div>
+  </div>
+</section>
+
+<!-- 17 정리 사다리 -->
+<section class="slide" style="--dot: var(--accent)">
+  <p class="tag a">정리</p>
+  <div class="ladder">
+    <span class="w f">해줘</span><span class="step f"><span class="arr">→</span><span class="w">왜?</span></span><span class="step f"><span class="arr">→</span><span class="w">맞지?</span></span><span class="step f"><span class="arr">→</span><span class="w">먼저 확인해</span></span>
+  </div>
+  <p class="cap a" style="font-size:44px">결과만 받던 사용자에서, 이유를 묻고 확인 기준을 정하는 사용자로</p>
+</section>
+
+<!-- 18 피드백 점수 -->
+<section class="slide" style="--dot: var(--accent)">
+  <div class="head"><p class="tag a">피드백 반영 <span>2주차 피드백 원문 · 주차별 점수</span></p><h2 class="a">"'왜'를 묻는 프롬프트가 없습니다"</h2></div>
+  <ol class="scores">
+    <li style="--s:9;--n:0"><div class="col"><b>9</b></div><span>1주</span></li>
+    <li style="--s:8;--n:1" class="low"><div class="col"><b>8</b></div><span>2주</span></li>
+    <li style="--s:9;--n:2"><div class="col"><b>9</b></div><span>3주</span></li>
+    <li style="--s:9;--n:3"><div class="col"><b>9</b></div><span>4주</span></li>
+    <li style="--s:9;--n:4"><div class="col"><b>9</b></div><span>5주</span></li>
+  </ol>
+</section>
+
+<!-- 19 피드백 → 바꾼 것 (→ 누를 때마다 한 줄씩) -->
+<section class="slide" style="--dot: var(--accent)">
+  <div class="head"><p class="tag a">피드백 반영 <span>피드백 원문 → 다음 주 프롬프트</span></p><h2 class="a" style="font-size:84px">받은 피드백을 <em>다음 주에</em></h2></div>
+  <div class="fbrows">
+    <div class="fbrow f"><blockquote><small>2주차</small>'나는 OO라 생각하는데 그 부분에 대해 검토해줘' 등</blockquote><span class="arr">→</span><span class="bubble">이거 3~4시간 걸리는거 맞지?</span></div>
+    <div class="fbrow f"><blockquote><small>3주차</small>장점의 기준은 … 기술적인 측면인지, 아니면 재미의 측면인지요.</blockquote><span class="arr">→</span><span class="plain">기술 + 재미로 나눠 합침</span></div>
+    <div class="fbrow f"><blockquote><small>4주차</small>'왜'라는 질문이 나왔다는 것에서 박수를 보냅니다.</blockquote><span class="arr">→</span><span class="bubble">구멍이 왜 두개야?</span></div>
+  </div>
+</section>
+
+<!-- 20 교차검증 -->
+<section class="slide" style="--dot: var(--c3)">
+  <div class="head"><p class="tag a">교차검증 <span>이준우 · 빼빼로 베이스기타 출력 시간</span></p><h2 class="a">AI가 말한 숫자는 <em>실제 도구로</em> 다시 잰다</h2></div>
+  <div class="verify a">
+    <div class="vrow"><span>AI 예상</span><div class="vtrack"><div class="vbar est">3~4시간</div></div></div>
+    <div class="vrow"><span>슬라이서 실측</span><div class="vtrack"><div class="vbar real">1시간 10분</div></div></div>
+    <div class="vaxis"><span></span><div><span>0</span><span>1h</span><span>2h</span><span>3h</span><span>4h</span></div></div>
+  </div>
+</section>
+
+<!-- 21 윤리·보안 -->
+<section class="slide" style="--dot: var(--ink)">
+  <div class="head"><p class="tag a">윤리 · 비용 · 보안</p><h2 class="a">틀리면 <em>현실의 대가</em></h2></div>
+  <div class="cards">
+    <div class="a"><b>라이선스</b><span>CC BY-NC 4.0 · 출처 표기, 비상업</span></div>
+    <div class="a"><b>올리기 전 점검</b><span>대화 기록 · .env · 인증 정보 제외</span></div>
+    <div class="a"><b>토큰</b><span>채팅에 붙여 넣은 토큰 → 폐기 · 재발급</span></div>
+    <div class="a"><b>요금</b><span>"500달러" = API 크레딧 → 무료 모델 먼저</span></div>
+  </div>
+</section>
+
+<!-- 22 맡길 일 / 판단할 일 -->
+<section class="slide" style="--dot: var(--accent)">
+  <h2 class="a">맡길 일과 <em>판단할 일</em></h2>
+  <div class="split a">
+    <div><h3>AI에게 맡김</h3><ul><li>코드·구조 초안</li><li>설치·설정 절차</li><li>모델링과 버전 수정</li><li>플레이 테스트</li></ul></div>
+    <div><h3>우리가 판단</h3><ul><li>무엇을 만들지</li><li>라이선스·공개 범위</li><li>실제 도구로 잰 숫자</li><li>토큰·권한·요금</li></ul></div>
+  </div>
+</section>
+
+<!-- 23 마무리 -->
+<section class="slide cover closing" style="--dot: var(--accent)">
+  <h2 class="a">무엇을 만들지, 그게 맞는지는<br><em>끝까지 우리가</em> 판단했습니다.</h2>
+  <p class="sub a">감사합니다 · AAA팀</p>
+</section>
+
+</div></div>
+<div class="progress" id="progress"></div>
+<div class="hud" id="hud" aria-live="polite"></div>
+
+<script>
+(() => {
+  const d = document, root = d.documentElement;
+  const stage = d.getElementById('stage');
+  const slides = [...d.querySelectorAll('.slide')];
+  const hud = d.getElementById('hud'), bar = d.getElementById('progress');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 무대 크기 맞추기
+  const fit = () => stage.style.setProperty('--k', Math.min(innerWidth / 1920, innerHeight / 1080));
+  addEventListener('resize', fit); fit();
+
+  // 장마다 .a 요소에 순서 번호를 매겨 차례로 들어오게 함
+  slides.forEach((s) => s.querySelectorAll('.a').forEach((el, i) => { if (!el.style.getPropertyValue('--n')) el.style.setProperty('--n', i); }));
+
+  let cur = 0;
+  const frags = (s) => [...s.querySelectorAll('.f')];
+  const shown = (s) => frags(s).filter((f) => f.classList.contains('show')).length;
+
+  function syncFrags(s) {
+    const fs = frags(s), n = shown(s);
+    fs.forEach((f, i) => f.classList.toggle('cur', i === n - 1));
+    const meter = s.querySelector('#meter');
+    if (meter) {
+      const last = fs[n - 1];
+      meter.style.setProperty('--pos', (last ? last.dataset.pos : 4) + '%');
+    }
+  }
+
+  function go(i, revealAll) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, j) => {
+      s.classList.toggle('on', j === i);
+      s.classList.toggle('past', j < i);
+      s.querySelectorAll('video').forEach((v) => { if (j === i) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); });
+    });
+    // 앞으로 오면 조각은 숨긴 채, 뒤로 오면 다 보인 채로
+    frags(slides[i]).forEach((f) => f.classList.toggle('show', !!revealAll));
+    syncFrags(slides[i]);
+    cur = i;
+    hud.textContent = (i + 1) + ' / ' + slides.length;
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+
+  function next() {
+    const s = slides[cur], hidden = frags(s).find((f) => !f.classList.contains('show'));
+    if (hidden) { hidden.classList.add('show'); syncFrags(s); return; }
+    if (cur < slides.length - 1) go(cur + 1, false);
+  }
+  function prev() {
+    const s = slides[cur], fs = frags(s), n = shown(s);
+    if (n > 0) { fs[n - 1].classList.remove('show'); syncFrags(s); return; }
+    if (cur > 0) go(cur - 1, true);
+  }
+
+  addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const k = e.key;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); prev(); }
+    else if (k === 'Home') go(0, false);
+    else if (k === 'End') go(slides.length - 1, true);
+    else if (k === 'f' || k === 'F') { d.fullscreenElement ? d.exitFullscreen() : root.requestFullscreen().catch(() => {}); }
+  });
+  // 화면 왼쪽 1/3 클릭은 이전, 나머지는 다음
+  addEventListener('click', (e) => { if (e.target.closest('a')) return; (e.clientX < innerWidth / 3 ? prev : next)(); });
+
+  // 표지 입력창: 한 학기 실제 프롬프트가 차례로 타이핑됨 (원문)
+  const t = d.querySelector('.typed');
+  const phrases = ['이 조건에 맞는 게임을 임의로 너가 만들어줘.', '두 게임을 어떻게 합병하면 좋을까', '이거 3~4시간 걸리는거 맞지?'];
+  if (t && !reduced) {
+    let pi = 0, ci = phrases[0].length, del = false;
+    const tick = () => {
+      t.textContent = phrases[pi].slice(0, ci);
+      let wait = del ? 28 : 80;
+      if (!del && ci === phrases[pi].length) { del = true; wait = 2000; }
+      else if (del && ci === 0) { del = false; pi = (pi + 1) % phrases.length; wait = 400; }
+      else ci += del ? -1 : 1;
+      setTimeout(tick, wait);
+    };
+    setTimeout(tick, 1800);
+  }
+
+  const start = parseInt(location.hash.slice(1), 10);
+  go(Number.isFinite(start) ? start - 1 : 0, false);
+})();
+</script>
+</body>
+</html>
