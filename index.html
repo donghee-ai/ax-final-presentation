@@ -120,12 +120,12 @@ h2 em { font-style: normal; color: var(--dot, var(--accent)); }
 /* 버전 갤러리 */
 .versions { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
 .versions .frame { grid-template-rows: 1fr auto; background: #2A2638; }
-.versions .frame img, .why .frame img { object-fit: contain; }
+.versions .frame img, .whyrow .frame img { object-fit: contain; }
 .versions figcaption.v { position: static; border-radius: 0; color: var(--ink); }
-.why .bubble.xl { font-size: 84px; white-space: nowrap; }
-.why { display: grid; grid-template-columns: 760px 1fr; gap: 70px; align-items: center; flex: 1; min-height: 0; }
-.why .frame { height: 100%; max-height: 640px; background: #2A2638; }
-.why .bubbles { justify-items: start; }
+.whyrow .bubble.xl { font-size: 84px; white-space: nowrap; }
+.whyrow { display: grid; grid-template-columns: 760px 1fr; gap: 70px; align-items: center; flex: 1; min-height: 0; }
+.whyrow .frame { height: 100%; max-height: 640px; background: #2A2638; }
+.whyrow .bubbles { justify-items: start; }
 .versions .v { font-size: 34px; padding: 16px 22px; background: var(--surface); }
 .versions .v b { color: var(--dot); margin-right: 12px; }
 
@@ -223,13 +223,14 @@ h2 em { font-style: normal; color: var(--dot, var(--accent)); }
 <body>
 <div class="viewport"><div class="stage" id="stage">
 
+<!-- ===== 튜터 파트 ===== -->
 <!-- 1 표지 -->
 <section class="slide cover">
   <p class="tag a">한성 AX 융합 튜터링 · 2026-2학기 최종 발표</p>
   <div class="chatbox a" aria-hidden="true"><span class="typed">이 조건에 맞는 게임을 임의로 너가 만들어줘.</span><span class="send">보내기</span></div>
   <h1 class="a">채팅창 밖으로</h1>
   <p class="sub a">질문이 <b>"해줘"</b>에서 <b class="why">"왜?"</b>로 바뀐 한 학기</p>
-  <p class="team a"><span>AAA팀</span><span>튜터 <b>김동희</b></span><span>튜티 <b>임솔</b> · <b>이준우</b></span></p>
+  <p class="team a"><span>AAA팀</span><span>튜터 <b>김동희</b></span><span>튜티 <b>이준우</b> · <b>임솔</b></span></p>
 </section>
 
 <!-- 2 지도 -->
@@ -259,7 +260,20 @@ h2 em { font-style: normal; color: var(--dot, var(--accent)); }
   </div>
 </section>
 
-<!-- 5 ② 각자 만든 FPS -->
+<!-- 5 피드백 점수 -->
+<section class="slide" style="--dot: var(--accent)">
+  <div class="head"><p class="tag a">피드백 반영 <span>2주차 피드백 원문 · 주차별 점수</span></p><h2 class="a">"'왜'를 묻는 프롬프트가 없습니다"</h2></div>
+  <ol class="scores">
+    <li style="--s:9;--n:0"><div class="col"><b>9</b></div><span>1주</span></li>
+    <li style="--s:8;--n:1" class="low"><div class="col"><b>8</b></div><span>2주</span></li>
+    <li style="--s:9;--n:2"><div class="col"><b>9</b></div><span>3주</span></li>
+    <li style="--s:9;--n:3"><div class="col"><b>9</b></div><span>4주</span></li>
+    <li style="--s:9;--n:4"><div class="col"><b>9</b></div><span>5주</span></li>
+  </ol>
+</section>
+
+<!-- ===== 이준우 파트 ===== -->
+<!-- 6 ② 각자 만든 FPS -->
 <section class="slide" style="--dot: var(--c2)">
   <div class="head"><p class="tag a">② 파일·협업 <span>3주차</span></p><h2 class="a">같은 메모, 각자의 3D 게임</h2></div>
   <div class="media duo a">
@@ -268,7 +282,7 @@ h2 em { font-style: normal; color: var(--dot, var(--accent)); }
   </div>
 </section>
 
-<!-- 6 ② 만들기 전에 물었다 -->
+<!-- 7 ② 만들기 전에 물었다 -->
 <section class="slide" style="--dot: var(--c2)">
   <div class="head"><p class="tag a">② 파일·협업 <span>3주차 프롬프트 원문</span></p><h2 class="a">만들기 전에 <em>먼저 물었다</em></h2></div>
   <div class="bubbles">
@@ -277,14 +291,14 @@ h2 em { font-style: normal; color: var(--dot, var(--accent)); }
   </div>
 </section>
 
-<!-- 7 ② 합치기 -->
+<!-- 8 ② 합치기 -->
 <section class="slide" style="--dot: var(--c2)">
   <div class="head"><p class="tag a">② 파일·협업 <span>4주차</span></p><h2 class="a">두 게임을 하나로</h2></div>
   <div class="media a"><figure class="frame"><video src="assets/jw_characters.mp4" poster="assets/jw_characters-poster.jpg" muted loop playsinline></video><figcaption>블록 아레나 + Arena FPS 캐릭터</figcaption></figure></div>
   <div class="pair a"><div><b>기술</b><span>블록 아레나의 뼈대 (서버 판정·블록)</span></div><div><b>재미</b><span>Arena FPS의 캐릭터·스킬</span></div></div>
 </section>
 
-<!-- 8 ② 7단계 -->
+<!-- 9 ② 7단계 -->
 <section class="slide" style="--dot: var(--c2)">
   <div class="head"><p class="tag a">② 파일·협업 <span>4주차</span></p><h2 class="a">한 번에 말고, <em>7단계</em>로</h2></div>
   <ol class="steps">
@@ -292,7 +306,7 @@ h2 em { font-style: normal; color: var(--dot, var(--accent)); }
   </ol>
 </section>
 
-<!-- 9 ② 프롬프트 -->
+<!-- 10 ② 프롬프트 -->
 <section class="slide" style="--dot: var(--c2)">
   <div class="head"><p class="tag a">② 파일·협업 <span>4주차 프롬프트 원문</span></p><h2 class="a">시키기 전에 <em>방법을</em></h2></div>
   <div class="bubbles">
@@ -301,7 +315,7 @@ h2 em { font-style: normal; color: var(--dot, var(--accent)); }
   </div>
 </section>
 
-<!-- 10 ③ MCP 흐름 -->
+<!-- 11 ③ MCP 흐름 -->
 <section class="slide" style="--dot: var(--c3)">
   <div class="head"><p class="tag a">③ 실물 <span>5주차 · MCP</span></p><h2 class="a">AI가 모델링 프로그램을 <em>직접</em> 움직인다</h2></div>
   <div class="flow">
@@ -315,7 +329,7 @@ h2 em { font-style: normal; color: var(--dot, var(--accent)); }
   <p class="legend a"><span><i></i>AI가 한 일</span><span><i class="me"></i>사람이 확인한 일</span></p>
 </section>
 
-<!-- 11 ③ 결과물 -->
+<!-- 12 ③ 결과물 -->
 <section class="slide" style="--dot: var(--c3)">
   <div class="head"><p class="tag a">③ 실물 <span>5주차</span></p><h2 class="a">말로 설계해서 <em>손에 쥐기</em></h2></div>
   <div class="media duo a">
@@ -324,7 +338,7 @@ h2 em { font-style: normal; color: var(--dot, var(--accent)); }
   </div>
 </section>
 
-<!-- 12 ③ 키링 버전 -->
+<!-- 13 ③ 키링 버전 -->
 <section class="slide" style="--dot: var(--c3)">
   <div class="head"><p class="tag a">③ 실물 <span>임솔 · 별 캔오프너 키링</span></p><h2 class="a">네 번째 버전에서 <em>완성</em></h2></div>
   <div class="versions">
@@ -335,16 +349,27 @@ h2 em { font-style: normal; color: var(--dot, var(--accent)); }
   </div>
 </section>
 
-<!-- 13 ③ 왜? -->
+<!-- 14 ③ 왜? -->
 <section class="slide" style="--dot: var(--c3)">
   <div class="head"><p class="tag a">③ 실물 <span>5주차 프롬프트 원문</span></p><h2 class="a">고치라고 하기 전에</h2></div>
-  <div class="why">
+  <div class="whyrow">
     <figure class="frame a"><img src="assets/w5_chubby_star_can_opener.png" alt="위와 옆에 구멍이 두 개 뚫린 v2 키링 모델"><figcaption>v2 · 구멍이 위와 옆에 두 개</figcaption></figure>
     <div class="bubbles"><span class="bubble xl a">구멍이 왜 두개야?</span><span class="who a">임솔</span></div>
   </div>
 </section>
 
-<!-- 14 ④ Hermes -->
+<!-- 15 교차검증 -->
+<section class="slide" style="--dot: var(--c3)">
+  <div class="head"><p class="tag a">교차검증 <span>이준우 · 빼빼로 베이스기타 출력 시간</span></p><h2 class="a">AI가 말한 숫자는 <em>실제 도구로</em> 다시 잰다</h2></div>
+  <div class="verify a">
+    <div class="vrow"><span>AI 예상</span><div class="vtrack"><div class="vbar est">3~4시간</div></div></div>
+    <div class="vrow"><span>슬라이서 실측</span><div class="vtrack"><div class="vbar real">1시간 10분</div></div></div>
+    <div class="vaxis"><span></span><div><span>0</span><span>1h</span><span>2h</span><span>3h</span><span>4h</span></div></div>
+  </div>
+</section>
+
+<!-- ===== 임솔 파트 ===== -->
+<!-- 16 ④ Hermes -->
 <section class="slide" style="--dot: var(--c4)">
   <div class="head"><p class="tag a">④ 일상 <span>6주차 · Hermes Agent</span></p><h2 class="a">내 PC의 AI를 <em>메신저로</em> 부른다</h2></div>
   <div class="hermes">
@@ -353,7 +378,7 @@ h2 em { font-style: normal; color: var(--dot, var(--accent)); }
   </div>
 </section>
 
-<!-- 15 ④ 프롬프트 -->
+<!-- 17 ④ 프롬프트 -->
 <section class="slide" style="--dot: var(--c4)">
   <div class="head"><p class="tag a">④ 일상 <span>6주차 프롬프트 원문</span></p><h2 class="a">손대지 말아야 할 <em>범위부터</em></h2></div>
   <div class="bubbles">
@@ -362,7 +387,18 @@ h2 em { font-style: normal; color: var(--dot, var(--accent)); }
   </div>
 </section>
 
-<!-- 16 질문이 바뀌었다 (→ 누를 때마다 한 줄씩) -->
+<!-- 18 윤리·보안 -->
+<section class="slide" style="--dot: var(--ink)">
+  <div class="head"><p class="tag a">윤리 · 비용 · 보안</p><h2 class="a">틀리면 <em>현실의 대가</em></h2></div>
+  <div class="cards">
+    <div class="a"><b>라이선스</b><span>CC BY-NC 4.0 · 출처 표기, 비상업</span></div>
+    <div class="a"><b>올리기 전 점검</b><span>대화 기록 · .env · 인증 정보 제외</span></div>
+    <div class="a"><b>토큰</b><span>채팅에 붙여 넣은 토큰 → 폐기 · 재발급</span></div>
+    <div class="a"><b>요금</b><span>"500달러" = API 크레딧 → 무료 모델 먼저</span></div>
+  </div>
+</section>
+
+<!-- 19 질문이 바뀌었다 (→ 누를 때마다 한 줄씩) -->
 <section class="slide tl" style="--dot: var(--accent)">
   <h2 class="a">질문이 바뀌었다 <span class="cap">대화 기록 원문 · 시간 순</span></h2>
   <div class="meter a" id="meter"><span>해줘</span><div class="bar"><span class="fill"></span><span class="knob"></span></div><span style="color:var(--accent)">왜? 맞지?</span></div>
@@ -379,7 +415,7 @@ h2 em { font-style: normal; color: var(--dot, var(--accent)); }
   </div>
 </section>
 
-<!-- 17 정리 사다리 -->
+<!-- 20 정리 사다리 -->
 <section class="slide" style="--dot: var(--accent)">
   <p class="tag a">정리</p>
   <div class="ladder">
@@ -388,46 +424,13 @@ h2 em { font-style: normal; color: var(--dot, var(--accent)); }
   <p class="cap a" style="font-size:44px">결과만 받던 사용자에서, 이유를 묻고 확인 기준을 정하는 사용자로</p>
 </section>
 
-<!-- 18 피드백 점수 -->
-<section class="slide" style="--dot: var(--accent)">
-  <div class="head"><p class="tag a">피드백 반영 <span>2주차 피드백 원문 · 주차별 점수</span></p><h2 class="a">"'왜'를 묻는 프롬프트가 없습니다"</h2></div>
-  <ol class="scores">
-    <li style="--s:9;--n:0"><div class="col"><b>9</b></div><span>1주</span></li>
-    <li style="--s:8;--n:1" class="low"><div class="col"><b>8</b></div><span>2주</span></li>
-    <li style="--s:9;--n:2"><div class="col"><b>9</b></div><span>3주</span></li>
-    <li style="--s:9;--n:3"><div class="col"><b>9</b></div><span>4주</span></li>
-    <li style="--s:9;--n:4"><div class="col"><b>9</b></div><span>5주</span></li>
-  </ol>
-</section>
-
-<!-- 19 피드백 → 바꾼 것 (→ 누를 때마다 한 줄씩) -->
+<!-- 21 피드백 → 바꾼 것 (→ 누를 때마다 한 줄씩) -->
 <section class="slide" style="--dot: var(--accent)">
   <div class="head"><p class="tag a">피드백 반영 <span>피드백 원문 → 다음 주 프롬프트</span></p><h2 class="a" style="font-size:84px">받은 피드백을 <em>다음 주에</em></h2></div>
   <div class="fbrows">
     <div class="fbrow f"><blockquote><small>2주차</small>'나는 OO라 생각하는데 그 부분에 대해 검토해줘' 등</blockquote><span class="arr">→</span><span class="bubble">이거 3~4시간 걸리는거 맞지?</span></div>
     <div class="fbrow f"><blockquote><small>3주차</small>장점의 기준은 … 기술적인 측면인지, 아니면 재미의 측면인지요.</blockquote><span class="arr">→</span><span class="plain">기술 + 재미로 나눠 합침</span></div>
     <div class="fbrow f"><blockquote><small>4주차</small>'왜'라는 질문이 나왔다는 것에서 박수를 보냅니다.</blockquote><span class="arr">→</span><span class="bubble">구멍이 왜 두개야?</span></div>
-  </div>
-</section>
-
-<!-- 20 교차검증 -->
-<section class="slide" style="--dot: var(--c3)">
-  <div class="head"><p class="tag a">교차검증 <span>이준우 · 빼빼로 베이스기타 출력 시간</span></p><h2 class="a">AI가 말한 숫자는 <em>실제 도구로</em> 다시 잰다</h2></div>
-  <div class="verify a">
-    <div class="vrow"><span>AI 예상</span><div class="vtrack"><div class="vbar est">3~4시간</div></div></div>
-    <div class="vrow"><span>슬라이서 실측</span><div class="vtrack"><div class="vbar real">1시간 10분</div></div></div>
-    <div class="vaxis"><span></span><div><span>0</span><span>1h</span><span>2h</span><span>3h</span><span>4h</span></div></div>
-  </div>
-</section>
-
-<!-- 21 윤리·보안 -->
-<section class="slide" style="--dot: var(--ink)">
-  <div class="head"><p class="tag a">윤리 · 비용 · 보안</p><h2 class="a">틀리면 <em>현실의 대가</em></h2></div>
-  <div class="cards">
-    <div class="a"><b>라이선스</b><span>CC BY-NC 4.0 · 출처 표기, 비상업</span></div>
-    <div class="a"><b>올리기 전 점검</b><span>대화 기록 · .env · 인증 정보 제외</span></div>
-    <div class="a"><b>토큰</b><span>채팅에 붙여 넣은 토큰 → 폐기 · 재발급</span></div>
-    <div class="a"><b>요금</b><span>"500달러" = API 크레딧 → 무료 모델 먼저</span></div>
   </div>
 </section>
 
